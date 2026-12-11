@@ -14,7 +14,7 @@
   const PROFILE = {
     name: 'Prameesh P.',
     title: 'Software Engineer',
-    email: 'prameepramee0@gmail.com',
+    email: 'prameeshpayyanur@gmail.com',
     github: 'https://github.com/Prameesh-P',
     linkedin: 'https://www.linkedin.com/in/prameesh-p/',
     resume: 'assets/resume/Prameesh-P.pdf',
