@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>404 — Route not found | Prameesh P.</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#08090C">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;family=JetBrains+Mono:wght@400&amp;family=Space+Grotesk:wght@500&amp;display=swap">
+  <!-- Self-contained on purpose: GitHub Pages serves this file for any missing
+       path, so relative links to css/ or js/ would break at nested URLs. -->
+  <style>
+    :root { --bg:#08090C; --text:#F5F7FA; --text-2:#9CA3AF; --muted:#606977; --blue:#638BFF; --cyan:#54E6D7; --border:rgba(255,255,255,.08); }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      background: radial-gradient(50% 40% at 70% 30%, rgba(99,139,255,.12), transparent 70%), var(--bg);
+      color: var(--text); font: 400 17px/1.6 Inter, system-ui, sans-serif;
+      display: grid; place-items: center; padding: 32px 20px; -webkit-font-smoothing: antialiased;
+    }
+    body::before { content: ''; position: fixed; inset: 0; pointer-events: none;
+      background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 80px 80px; -webkit-mask-image: radial-gradient(ellipse 60% 50% at 50% 50%, #000, transparent 75%); mask-image: radial-gradient(ellipse 60% 50% at 50% 50%, #000, transparent 75%); }
+    main { position: relative; max-width: 720px; width: 100%; }
+    .label { font: 400 12px/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); display: flex; gap: 10px; align-items: center; }
+    .label i { width: 7px; height: 7px; border-radius: 50%; background: #ff9b86; box-shadow: 0 0 10px #ff9b86; }
+    h1 { margin: 24px 0 0; font: 500 clamp(64px, 16vw, 168px)/.9 'Space Grotesk', Arial, sans-serif; letter-spacing: -.06em; }
+    h1 span { color: var(--blue); }
+    p { color: var(--text-2); max-width: 44ch; margin: 24px 0 0; }
+    .trace { margin-top: 36px; padding: 16px 18px; border: 1px solid var(--border); border-radius: 16px; background: #06070a; font: 400 13px/1.8 'JetBrains Mono', ui-monospace, monospace; color: var(--text-2); overflow-x: auto; white-space: nowrap; }
+    .trace b { color: var(--lavender, #A99BFF); font-weight: 400; } .trace em { color: #ff9b86; font-style: normal; } .trace .ok { color: var(--cyan); }
+    a.home { display: inline-flex; align-items: center; gap: 14px; margin-top: 36px; height: 52px; padding: 0 10px 0 24px; border-radius: 999px; background: var(--text); color: var(--bg); font-weight: 500; font-size: 15px; text-decoration: none; }
+    a.home span { width: 34px; height: 34px; border-radius: 50%; background: var(--bg); color: var(--text); display: grid; place-items: center; }
+    a.home:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="label"><i aria-hidden="true"></i> gateway · no route matched</p>
+    <h1>404<span>.</span></h1>
+    <p>This page doesn't exist. The link may be outdated, or the address may have a typo.</p>
+    <div class="trace" aria-hidden="true">
+      <div><b>client</b>  → GET <span data-path>/unknown</span></div>
+      <div><b>gateway</b> → route lookup … <em>404 Not Found</em></div>
+      <div><b>gateway</b> → suggest: <span class="ok">GET /</span></div>
+    </div>
+    <a class="home" href="/" data-home>Back to the portfolio <span aria-hidden="true">→</span></a>
+  </main>
+  <script>
+    (function () {
+      var path = document.querySelector('[data-path]');
+      if (path) path.textContent = location.pathname;
+      // Works for user sites (username.github.io) and project sites (username.github.io/repo/):
+      // try the first path segment as the site root, fall back to "/".
+      var link = document.querySelector('[data-home]');
+      var seg = location.pathname.split('/')[1];
+      if (!seg || seg.indexOf('.') > -1 || !window.fetch) return;
+      var base = '/' + seg + '/';
+      fetch(base, { method: 'HEAD' }).then(function (r) { if (r.ok) link.href = base; }).catch(function () {});
+    })();
+  </script>
+</body>
+</html>

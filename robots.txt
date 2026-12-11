@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://prameesh-p.github.io/Personal/sitemap.xml

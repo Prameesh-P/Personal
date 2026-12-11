@@ -1,0 +1,96 @@
+/* ==========================================================================
+   Motion: keyframes, intro loader, initial states & failsafes
+   Rule of thumb: content is visible by default. Hidden starting states are
+   applied only while JS is running, and every one of them has a CSS timeout
+   that reveals the content if a script or CDN never arrives.
+   ========================================================================== */
+
+@keyframes pulse { 0% { transform: scale(.6); opacity: 1; } 100% { transform: scale(2.2); opacity: 0; } }
+@keyframes scrollcue { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(260%); } }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes dash { to { stroke-dashoffset: -18; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes logIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modalIn { from { opacity: 0; transform: translateY(24px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes drawIn { to { stroke-dashoffset: 0; } }
+
+/* ---------- Intro loader ----------------------------------------------
+   Pure CSS: it starts on the very first paint and never waits for a script
+   or a CDN. Total ≈ 1.3s, then the panel wipes upward and is gone.
+   ------------------------------------------------------------------------ */
+@keyframes lineX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes lineY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes slideUp { from { transform: translateY(110%); } to { transform: none; } }
+@keyframes liftOut { to { opacity: 0; transform: translateY(-40px); } }
+@keyframes wipeUp { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 100% 0); } }
+@keyframes gone { to { visibility: hidden; } }
+
+.loader { display: none; position: fixed; inset: 0; z-index: 210; pointer-events: none; }
+.js:not(.intro-seen) .loader { display: block; animation: gone .01s linear 1.32s forwards; }
+.loader.is-gone { display: none !important; }
+.loader__panel {
+  position: absolute; inset: 0;
+  display: grid; place-items: center; align-content: center; gap: 30px;
+  background: radial-gradient(50% 40% at 50% 46%, rgba(99, 139, 255, .08), transparent 70%), var(--bg);
+  animation: wipeUp .58s var(--ease-in-out) .74s forwards;
+}
+.loader__frame { position: relative; width: 150px; height: 150px; display: grid; place-items: center; }
+.loader__frame, .loader__name, .loader__meta { animation: liftOut .42s cubic-bezier(.5, 0, .75, 0) .66s forwards; }
+.loader__line { position: absolute; display: block; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .22), transparent); }
+.loader__line--h1, .loader__line--h2 { left: -70px; right: -70px; height: 1px; transform: scaleX(0); animation: lineX .6s var(--ease-in-out) .06s forwards; }
+.loader__line--h1 { top: 0; }
+.loader__line--h2 { bottom: 0; }
+.loader__line--v1, .loader__line--v2 { top: -70px; bottom: -70px; width: 1px; transform: scaleY(0); background: linear-gradient(180deg, transparent, rgba(255, 255, 255, .22), transparent); animation: lineY .6s var(--ease-in-out) .12s forwards; }
+.loader__line--v1 { left: 0; }
+.loader__line--v2 { right: 0; }
+.loader__tick { position: absolute; width: 7px; height: 7px; border: 1px solid var(--blue); background: var(--bg); transform: scale(0); animation: popIn .35s cubic-bezier(.34, 1.8, .64, 1) .32s forwards; }
+.loader__tick--tl { left: -3px; top: -3px; }
+.loader__tick--br { right: -3px; bottom: -3px; border-color: var(--cyan); animation-delay: .4s; }
+.loader__mark { width: 92px; height: 92px; overflow: visible; }
+.loader__mark path { stroke-linecap: square; stroke-linejoin: miter; }
+.loader__mark .draw { stroke: var(--text); stroke-width: 4; stroke-dasharray: 1; stroke-dashoffset: 1; animation: drawIn .55s var(--ease-in-out) .02s forwards; }
+.loader__mark .draw:last-of-type { animation-delay: .16s; }
+.loader__mark .draw-under { stroke: var(--bg); stroke-width: 10; stroke-dasharray: 1; stroke-dashoffset: 1; animation: drawIn .55s var(--ease-in-out) .16s forwards; }
+.loader__node { fill: var(--cyan); transform-box: fill-box; transform-origin: center; transform: scale(0); animation: popIn .3s ease-out .5s forwards; }
+.loader__name { overflow: clip; font: 500 24px/1.2 var(--f-display); letter-spacing: -.02em; }
+.loader__name span, .loader__meta span { display: block; transform: translateY(110%); animation: slideUp .5s var(--ease-out) .24s forwards; }
+.loader__meta { overflow: clip; font: 400 11px/1.2 var(--f-mono); letter-spacing: .24em; text-transform: uppercase; color: var(--muted); margin-top: -18px; }
+.loader__meta span { animation-delay: .32s; }
+
+/* ---------- Hero reveal ------------------------------------------------
+   Also pure CSS, timed to follow the loader on a first visit and to start
+   immediately (50ms) when the intro has already played this session.
+   ------------------------------------------------------------------------ */
+@keyframes heroLine { from { transform: translateY(108%); } to { transform: none; } }
+@keyframes heroFade { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes artIn { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+
+.js { --intro: .82s; }
+.js.intro-seen { --intro: .05s; }
+.js:not(.reduce-motion) [data-hero-line] .line__inner { animation: heroLine 1s var(--ease-out) calc(var(--intro) + var(--d, 0s)) both; }
+.js:not(.reduce-motion) [data-hero-line] + [data-hero-line] .line__inner { --d: .09s; }
+.js:not(.reduce-motion) [data-hero-fade] { animation: heroFade .9s var(--ease-out) calc(var(--intro) + var(--d, .2s)) both; }
+.js:not(.reduce-motion) .hero__eyebrow { --d: -.1s; }
+.js:not(.reduce-motion) .hero__actions { --d: .3s; }
+.js:not(.reduce-motion) .hero__footer { --d: .42s; }
+.js:not(.reduce-motion) .hero__canvas,
+.js:not(.reduce-motion) .hero__glow,
+.js:not(.reduce-motion) .hero__fallback svg { animation: artIn 1.6s var(--ease-out) calc(var(--intro) - .2s) both; }
+
+/* ---------- Reduced motion ---------- */
+.reduce-motion .marquee { -webkit-mask-image: none; mask-image: none; }
+.reduce-motion .marquee__track { animation: none; width: auto; justify-content: center; padding-inline: var(--gutter); }
+.reduce-motion .marquee__group { flex-wrap: wrap; justify-content: center; gap: 22px 40px; padding: 0; }
+.reduce-motion .marquee__group[aria-hidden="true"] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .scroll-cue__track span, .pulse::after { display: none; }
+}
